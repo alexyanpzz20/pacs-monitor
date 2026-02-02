@@ -1,0 +1,13 @@
+2026-01-26 14:15:40 | INFO     | ============================================================
+2026-01-26 14:15:40 | INFO     | INICIANDO DCM4CHEE STUDY EXTRACTOR
+2026-01-26 14:15:40 | INFO     | ============================================================
+2026-01-26 14:15:40 | INFO     | 📁 Base de datos de tracking inicializada: C:\Users\SUPORT\Documents\RadiAntDB\dcm4chee_extractor\data\tracking.db
+2026-01-26 14:15:40 | INFO     | Modo TEST: Probando conexiones...
+2026-01-26 14:16:01 | ERROR    | ✗ Error conectando a DCM4CHEE DB: 2003 (HY000): Can't connect to MySQL server on '192.168.2.198:3306' (10060)
+2026-01-26 14:16:35 | INFO     | ============================================================
+2026-01-26 14:16:35 | INFO     | INICIANDO DCM4CHEE STUDY EXTRACTOR
+2026-01-26 14:16:35 | INFO     | ============================================================
+2026-01-26 14:16:35 | INFO     | 📁 Base de datos de tracking inicializada: C:\Users\SUPORT\Documents\RadiAntDB\dcm4chee_extractor\data\tracking.db
+2026-01-26 14:16:35 | INFO     | Modo TEST: Probando conexiones...
+2026-01-26 14:16:56 | ERROR    | ✗ Error conectando a DCM4CHEE DB: 2003 (HY000): Can't connect to MySQL server on '192.168.2.198:3306' (10060)
+2026-01-26 14:17:18 | WARNING  | Conexión abortada por PACSDRE

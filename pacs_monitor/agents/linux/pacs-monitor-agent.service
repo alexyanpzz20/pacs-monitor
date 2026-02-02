@@ -1,0 +1,14 @@
+[Unit]
+Description=PACS Monitor Agent
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/pacs-monitor-agent
+ExecStart=/usr/bin/python3 /opt/pacs-monitor-agent/agent.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

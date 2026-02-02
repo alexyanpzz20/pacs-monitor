@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DCM4CHEE Extractor - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+            --bg-hover: #475569;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #8b5cf6;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #06b6d4;
+            --border-color: #475569;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        .clickable {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .clickable:active {
+            transform: scale(0.98);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1a2e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.connected {
+            background: var(--success);
+        }
+
+        .status-dot.disconnected {
+            background: var(--danger);
+        }
+
+        .status-dot.running {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, var(--bg-secondary) 0%, var(--bg-card) 100%);
+            border-radius: var(--radius);
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card .icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .label {
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card.success .value {
+            color: var(--success);
+        }
+
+        .stat-card.warning .value {
+            color: var(--warning);
+        }
+
+        .stat-card.danger .value {
+            color: var(--danger);
+        }
+
+        .stat-card.info .value {
+            color: var(--info);
+        }
+
+        /* Panels Grid */
+        .panels-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .panels-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-content {
+            padding: 0;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        /* Tables */
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+            position: sticky;
+            top: 0;
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .badge-success {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .badge-info {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--info);
+        }
+
+        .badge-pending {
+            background: rgba(148, 163, 184, 0.2);
+            color: var(--text-secondary);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+        }
+
+        .btn-icon {
+            padding: 6px;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* Logs */
+        .log-entry {
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-family: 'Consolas', monospace;
+            font-size: 0.8rem;
+        }
+
+        .log-entry:hover {
+            background: var(--bg-hover);
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            margin-right: 12px;
+        }
+
+        .log-level {
+            font-weight: 600;
+            margin-right: 8px;
+        }
+
+        .log-level.INFO {
+            color: var(--info);
+        }
+
+        .log-level.WARNING {
+            color: var(--warning);
+        }
+
+        .log-level.ERROR {
+            color: var(--danger);
+        }
+
+        /* Actions Bar */
+        .actions-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-card);
+            padding: 4px;
+            border-radius: var(--radius-sm);
+        }
+
+        .tab {
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            border: none;
+            background: transparent;
+        }
+
+        .tab:hover {
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        /* Connection Cards */
+        .connection-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .connection-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .connection-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .connection-icon.db {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .connection-icon.pacs {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        .connection-info h3 {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .connection-info p {
+            font-weight: 600;
+        }
+
+        /* Empty State */
+        .empty-state {
+            padding: 40px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .empty-state .icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border-color);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--accent-primary);
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* In Progress indicator */
+        .progress-bar {
+            height: 4px;
+            background: var(--bg-card);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-bar .fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 2px;
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>
+                <span>🏥</span>
+                DCM4CHEE Study Extractor
+            </h1>
+            <div class="header-status">
+                <div class="status-indicator">
+                    <span class="status-dot" id="engineStatus"></span>
+                    <span id="engineStatusText">Cargando...</span>
+                </div>
+                <button class="btn btn-primary" onclick="forceExtract()">
+                    🔄 Extraer Ahora
+                </button>
+            </div>
+        </header>
+
+        <!-- Connection Cards -->
+        <div class="connection-cards" id="destinationsContainer">
+            <div class="connection-card">
+                <div class="connection-icon db">🗄️</div>
+                <div class="connection-info">
+                    <h3>DCM4CHEE Database</h3>
+                    <p id="dcm4cheeStatus">Conectando...</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="testDcm4chee()">🔌 Test</button>
+            </div>
+            <!-- Los destinos se insertarán aquí dinámicamente -->
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card success clickable" onclick="filterStudies('success', 'today')">
+                <div class="icon">✅</div>
+                <div class="value" id="statSentToday">-</div>
+                <div class="label">Enviados Hoy</div>
+            </div>
+            <div class="stat-card info clickable" onclick="filterStudies('success', 'week')">
+                <div class="icon">📊</div>
+                <div class="value" id="statSentWeek">-</div>
+                <div class="label">Esta Semana</div>
+            </div>
+            <div class="stat-card warning clickable" onclick="filterStudies('pending')">
+                <div class="icon">⏳</div>
+                <div class="value" id="statPending">-</div>
+                <div class="label">Pendientes</div>
+            </div>
+            <div class="stat-card danger clickable" onclick="filterStudies('failed')">
+                <div class="icon">❌</div>
+                <div class="value" id="statFailed">-</div>
+                <div class="label">Fallidos</div>
+            </div>
+            <div class="stat-card clickable" onclick="showTab('inprogress')">
+                <div class="icon">🔄</div>
+                <div class="value" id="statInProgress">-</div>
+                <div class="label">En Progreso</div>
+            </div>
+            <div class="stat-card clickable" onclick="filterStudies('success')">
+                <div class="icon">🖼️</div>
+                <div class="value" id="statTotalImages">-</div>
+                <div class="label">Imágenes Enviadas</div>
+            </div>
+        </div>
+
+        <!-- Actions Bar -->
+        <div class="actions-bar">
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('studies')">📋 Estudios</button>
+                <button class="tab" onclick="showTab('inprogress')">🔄 En Progreso</button>
+                <button class="tab" onclick="showTab('logs')">📝 Logs</button>
+            </div>
+            <button class="btn btn-secondary" onclick="testConnections()">
+                ⚡ Probar Todo
+            </button>
+            <button class="btn btn-secondary" onclick="refreshData()">
+                ↻ Actualizar
+            </button>
+            <button class="btn btn-secondary" onclick="clearHistory()" style="color: #ef4444; border-color: #ef4444;">
+                🗑️ Borrar Historial
+            </button>
+        </div>
+
+        <!-- Studies Panel -->
+        <div class="panel" id="studiesPanel">
+            <div class="panel-header">
+                <div class="panel-title">📋 Estudios</div>
+                <div class="tabs">
+                    <button class="tab active" onclick="filterStudies('all')">Todos</button>
+                    <button class="tab" onclick="filterStudies('success')">Enviados</button>
+                    <button class="tab" onclick="filterStudies('pending')">Pendientes</button>
+                    <button class="tab" onclick="filterStudies('failed')">Fallidos</button>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>ID</th>
+                                <th>Modalidad</th>
+                                <th>Descripción</th>
+                                <th>Imágenes</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studiesTable">
+                            <tr>
+                                <td colspan="8" class="loading">
+                                    <div class="spinner"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- In Progress Panel -->
+        <div class="panel" id="inprogressPanel" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-title">🔄 Estudios Recibiendo Imágenes</div>
+            </div>
+            <div class="panel-content">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Paciente</th>
+                                <th>ID</th>
+                                <th>Modalidad</th>
+                                <th>Imágenes</th>
+                                <th>Última Actualización</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inprogressTable">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Logs Panel -->
+        <div class="panel" id="logsPanel" style="display: none;">
+            <div class="panel-header">
+                <div class="panel-title">📝 Logs de Actividad</div>
+                <div class="tabs">
+                    <button class="tab active" onclick="filterLogs('all')">Todos</button>
+                    <button class="tab" onclick="filterLogs('INFO')">Info</button>
+                    <button class="tab" onclick="filterLogs('WARNING')">Warning</button>
+                    <button class="tab" onclick="filterLogs('ERROR')">Error</button>
+                </div>
+            </div>
+            <div class="panel-content" id="logsContent">
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // Estado global
+        let currentStudyFilter = 'all';
+        let currentPeriodFilter = null; // 'today', 'week', null
+        let currentLogFilter = 'all';
+        let refreshInterval;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            refreshData();
+            // Auto-refresh cada 5 segundos (más rápido)
+            refreshInterval = setInterval(refreshData, 5000);
+        });
+
+        // Funciones de fetching
+        async function fetchJSON(url) {
+            try {
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.warn(`Error fetching ${url}:`, error);
+                return null; // No fallar visiblemente, solo devolver null
+            }
+        }
+
+        async function postJSON(url, data = {}) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await response.json();
+            } catch (error) {
+                console.error(`Error posting to ${url}:`, error);
+                showToast(`Error de conexión: ${error.message}`, 'error');
+                return null;
+            }
+        }
+
+        // Actualizar datos
+        async function refreshData() {
+            await Promise.all([
+                updateStatus(),
+                updateStats(),
+                updateStudies(),
+                updateInProgress(),
+                updateLogs()
+            ]);
+        }
+
+        async function clearHistory() {
+            if (!confirm('¿Estás seguro de BORRAR todo el historial de estudios enviados?\n\nEsto reiniciará los contadores a cero. Los estudios en DCM4CHEE no se verán afectados, pero el extractor podría intentar enviarlos de nuevo si siguen cumpliendo los criterios.')) {
+                return;
+            }
+
+            showToast('Borrando historial...', 'info');
+            const result = await postJSON('/api/history/clear');
+            if (result && result.status === 'ok') {
+                showToast('Historial borrado', 'success');
+                setTimeout(refreshData, 1000);
+            } else {
+                showToast('Error borrando historial', 'error');
+            }
+        }
+
+        async function updateStatus() {
+            const status = await fetchJSON('/api/status');
+            if (!status) return;
+
+            // Estado del motor
+            const engineDot = document.getElementById('engineStatus');
+            const engineText = document.getElementById('engineStatusText');
+
+            if (status.running) {
+                engineDot.className = 'status-dot running';
+                engineText.textContent = 'En ejecución';
+            } else {
+                engineDot.className = 'status-dot disconnected';
+                engineText.textContent = 'Detenido';
+            }
+
+            // Actualizar tarjetas de conexión
+            const container = document.getElementById('destinationsContainer');
+
+            // Preservar la tarjeta de DCM4CHEE
+            let dcmCard = `
+            <div class="connection-card">
+                <div class="connection-icon db">🗄️</div>
+                <div class="connection-info">
+                    <h3>DCM4CHEE Database</h3>
+                    <p id="dcm4cheeStatus">${status.connections.dcm4chee ? '✅ Conectado' : '❌ Desconectado'}</p>
+                </div>
+                <button class="btn btn-sm btn-secondary" onclick="testDcm4chee()">🔌 Test</button>
+            </div>`;
+
+            let destHtml = '';
+
+            // Generar tarjetas para destinos
+            if (status.connections.destinations) {
+                for (const [name, info] of Object.entries(status.connections.destinations)) {
+                    const isConnected = info.connected;
+                    const statusText = isConnected ? '✅ Conectado' : '❌ Desconectado';
+                    const msg = info.message ? `<br><small style="color:var(--text-muted)">${info.message}</small>` : '';
+
+                    destHtml += `
+                    <div class="connection-card">
+                        <div class="connection-icon pacs">📡</div>
+                        <div class="connection-info">
+                            <h3>${name}</h3>
+                            <p>${statusText}${msg}</p>
+                        </div>
+                        <button class="btn btn-sm btn-secondary" onclick="testConnections('${name}')">🔌 Test</button>
+                    </div>`;
+                }
+            } else {
+                // Fallback si no hay destinos
+                destHtml = `
+                <div class="connection-card">
+                    <div class="connection-icon pacs">📡</div>
+                    <div class="connection-info">
+                        <h3>Nodos Destino</h3>
+                        <p>Esperando info...</p>
+                    </div>
+                </div>`;
+            }
+
+            container.innerHTML = dcmCard + destHtml;
+        }
+
+        async function updateStats() {
+            const stats = await fetchJSON('/api/stats');
+            if (!stats) return;
+
+            document.getElementById('statSentToday').textContent = stats.sent_today || 0;
+            document.getElementById('statSentWeek').textContent = stats.sent_this_week || 0;
+            document.getElementById('statPending').textContent = stats.status_pending || 0;
+            document.getElementById('statFailed').textContent = stats.status_failed || 0;
+            document.getElementById('statTotalImages').textContent = formatNumber(stats.total_instances_sent || 0);
+        }
+
+        async function updateInProgress() {
+            const inProgress = await fetchJSON('/api/studies/in-progress');
+            if (inProgress) {
+                document.getElementById('statInProgress').textContent = inProgress.length;
+            }
+            document.getElementById('statSentToday').textContent = stats.sent_today || 0;
+            document.getElementById('statSentWeek').textContent = stats.sent_this_week || 0;
+            document.getElementById('statPending').textContent = stats.status_pending || 0;
+            document.getElementById('statFailed').textContent = stats.status_failed || 0;
+            document.getElementById('statTotalImages').textContent = formatNumber(stats.total_instances_sent || 0);
+
+            // Estudios en progreso
+            const status = await fetchJSON('/api/status');
+            if (status) {
+                document.getElementById('statInProgress').textContent = status.studies_in_progress || 0;
+            }
+        }
+
+        async function updateStudies() {
+            if (document.getElementById('studiesPanel').style.display === 'none') return;
+
+            let url = `/api/studies?limit=50&status=${currentStudyFilter === 'all' ? '' : currentStudyFilter}`;
+            if (currentPeriodFilter) {
+                url += `&period=${currentPeriodFilter}`;
+            }
+
+            const studies = await fetchJSON(url);
+
+            const tbody = document.getElementById('studiesTable');
+
+            if (!studies || studies.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="empty-state">
+                            <div class="icon">📭</div>
+                            <p>No hay estudios para mostrar</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = studies.map(study => {
+                let badgeClass = 'badge-pending';
+                let statusText = study.status;
+
+                if (study.status === 'success') { badgeClass = 'badge-success'; statusText = 'Enviado'; }
+                else if (study.status === 'failed') { badgeClass = 'badge-danger'; statusText = 'Fallido'; }
+                else if (study.status === 'ignored') { badgeClass = 'badge-warning'; statusText = 'Ignorado'; }
+                else if (study.status === 'pending') { badgeClass = 'badge-info'; statusText = 'Pendiente'; }
+
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(study.patient_name || 'N/A')}</strong></td>
+                        <td>${escapeHtml(study.patient_id || 'N/A')}</td>
+                        <td><span class="badge badge-info">${escapeHtml(study.modality || '??')}</span></td>
+                        <td>${escapeHtml(truncate(study.study_description || '', 30))}</td>
+                        <td>${study.num_instances || 0} / ${study.num_instances_sent || 0}</td>
+                        <td>${getStatusBadge(study.status)}</td>
+                        <td>${formatDate(study.first_seen_at)}</td>
+                        <td>
+                            ${study.status === 'failed' || study.status === 'sent' || study.status === 'success' ?
+                        `<button class="btn btn-sm btn-secondary" onclick="retryStudy('${study.study_instance_uid}')">↻ Reenviar</button>` : ''}
+                            ${!study.ignored ?
+                        `<button class="btn btn-sm btn-icon" onclick="ignoreStudy('${study.study_instance_uid}')" title="Ignorar">🚫</button>` :
+                        `<button class="btn btn-sm btn-icon" onclick="unignoreStudy('${study.study_instance_uid}')" title="Restaurar">↩️</button>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updateInProgress() {
+            const studies = await fetchJSON('/api/studies/in-progress');
+            const tbody = document.getElementById('inprogressTable');
+
+            if (!studies || studies.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <div class="icon">✅</div>
+                            <p>No hay estudios recibiendo imágenes actualmente</p>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = studies.map(study => `
+                <tr>
+                    <td><strong>${escapeHtml(study.patient_name || 'N/A')}</strong></td>
+                    <td>${escapeHtml(study.patient_id || 'N/A')}</td>
+                    <td><span class="badge badge-info">${escapeHtml(study.modality || 'N/A')}</span></td>
+                    <td>${study.num_instances || 0}</td>
+                    <td>Hace ${Math.floor((study.seconds_since_update || 0) / 60)} min</td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateLogs() {
+            if (document.getElementById('logsPanel').style.display === 'none') return;
+
+            const url = currentLogFilter === 'all'
+                ? '/api/logs/activity?limit=100'
+                : `/api/logs/activity?limit=100&level=${currentLogFilter}`;
+
+            const logs = await fetchJSON(url);
+            const container = document.getElementById('logsContent');
+
+            if (!logs || logs.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📝</div>
+                        <p>No hay logs disponibles</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = logs.map(log => `
+                <div class="log-entry">
+                    <span class="log-time">${formatDateTime(log.timestamp)}</span>
+                    <span class="log-level ${log.level}">${log.level}</span>
+                    <span>${escapeHtml(log.message)}</span>
+                </div>
+            `).join('');
+        }
+
+        // Acciones
+        async function forceExtract() {
+            showToast('Iniciando extracción...', 'info');
+            const result = await postJSON('/api/extract', { dry_run: false });
+            if (result) {
+                showToast('Extracción iniciada', 'success');
+                setTimeout(refreshData, 3000);
+            }
+        }
+
+        async function retryStudy(studyUid) {
+            showToast('Reenviando estudio...', 'info');
+            const result = await postJSON(`/api/studies/${studyUid}/retry`);
+            if (result && result.status === 'success') {
+                showToast('Estudio reenviado exitosamente', 'success');
+            } else {
+                showToast(`Error: ${result?.error || 'Fallo desconocido'}`, 'error');
+            }
+            refreshData();
+        }
+
+        async function ignoreStudy(studyUid) {
+            await postJSON(`/api/studies/${studyUid}/ignore`, { ignored: true });
+            showToast('Estudio ignorado', 'success');
+            refreshData();
+        }
+
+        async function unignoreStudy(studyUid) {
+            await postJSON(`/api/studies/${studyUid}/ignore`, { ignored: false });
+            showToast('Estudio des-ignorado', 'success');
+            refreshData();
+        }
+
+        async function testConnections() {
+            showToast('Probando conexiones...', 'info');
+            const result = await postJSON('/api/test-connections');
+            if (result) {
+                const msg = `DCM4CHEE: ${result.dcm4chee ? '✅' : '❌'} | Destino: ${result.destination ? '✅' : '❌'}`;
+                showToast(msg, result.dcm4chee && result.destination ? 'success' : 'error');
+            }
+            await updateStatus();
+        }
+
+        async function testDcm4chee() {
+            testConnections();
+        }
+
+        // UI Functions
+        function showTab(tabName) {
+            document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.actions-bar .tab').forEach(t => t.classList.remove('active'));
+
+            document.getElementById(`${tabName}Panel`).style.display = 'block';
+            event.target.classList.add('active');
+        }
+
+        function filterStudies(filter, period = null) {
+            currentStudyFilter = filter;
+            currentPeriodFilter = period;
+
+            showTab('studies'); // Asegurar que estamos en la pestaña correcta
+
+            // Actualizar pestañas visuales
+            document.querySelectorAll('#studiesPanel .panel-header .tab').forEach(t => t.classList.remove('active'));
+
+            // Intentar activar la pestaña correspondiente si existe (solo para filtros simples)
+            if (!period) {
+                const tabs = Array.from(document.querySelectorAll('#studiesPanel .panel-header .tab'));
+                const targetTab = tabs.find(t => t.textContent.toLowerCase().includes(filter === 'success' ? 'enviados' : filter));
+                if (targetTab) targetTab.classList.add('active');
+            }
+
+            updateStudies();
+        }
+
+        function filterLogs(filter) {
+            currentLogFilter = filter;
+            document.querySelectorAll('#logsPanel .panel-header .tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            updateLogs();
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // Helpers
+        function escapeHtml(text) {
+            if (text === null || text === undefined || text === 'None') return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function truncate(text, length) {
+            if (!text || text === 'None') return '';
+            return text.length > length ? text.substring(0, length) + '...' : text;
+        }
+
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '0';
+            return num.toLocaleString();
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr || dateStr === 'None' || dateStr === 'null') return '-';
+            try {
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return '-';
+                return date.toLocaleDateString('es-ES');
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        function formatDateTime(dateStr) {
+            if (!dateStr || dateStr === 'None' || dateStr === 'null') return '-';
+            try {
+                const date = new Date(dateStr);
+                if (isNaN(date.getTime())) return '-';
+                return date.toLocaleString('es-ES', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit'
+                });
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'success': '<span class="badge badge-success">✅ Enviado</span>',
+                'pending': '<span class="badge badge-pending">⏳ Pendiente</span>',
+                'failed': '<span class="badge badge-danger">❌ Fallido</span>',
+                'retrying': '<span class="badge badge-warning">🔄 Reintentando</span>'
+            };
+            return badges[status] || `<span class="badge">${status}</span>`;
+        }
+    </script>
+</body>
+
+</html>

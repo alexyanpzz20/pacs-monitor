@@ -1,0 +1,7 @@
+pydicom>=2.4.0
+pynetdicom>=2.0.0
+mysql-connector-python>=8.0.0
+flask>=2.3.0
+flask-cors>=4.0.0
+pywin32>=306
+schedule>=1.2.0
